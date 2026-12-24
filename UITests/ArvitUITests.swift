@@ -105,9 +105,9 @@ final class ArvitUITests: XCTestCase {
         if !box.waitForExistence(timeout: 5) { app.swipeDown() }
         XCTAssertTrue(box.waitForExistence(timeout: 8), "no search field")
         box.tap()
-        if let old = box.value as? String, !old.isEmpty, old != box.placeholderValue {
-            box.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: old.count))
-        }
+        // בעברית הסמן נוחת בתחילת הטקסט, ולכן מוחקים בכפתור הניקוי ולא ב-delete
+        let clear = box.buttons.firstMatch
+        if clear.exists { clear.tap() }
         box.typeText(text)
     }
 
@@ -179,7 +179,7 @@ final class ArvitUITests: XCTestCase {
         XCTAssertEqual(app.state, .runningForeground)
         tab("שלי")
         XCTAssertTrue(el("שמעתם 1 מתוך").waitForExistence(timeout: 8))
-        XCTAssertTrue(see("מתוך \(total) "), "total should be the number of different phrases")
+        XCTAssertTrue(see("מתוך \(total.formatted()) "), "total should be the number of different phrases")
         relaunch()
         tab("שלי")
         XCTAssertTrue(see("שמעתם 1 מתוך"), "progress lost")
@@ -196,7 +196,8 @@ final class ArvitUITests: XCTestCase {
         XCTAssertEqual(options.count, 4)
         XCTAssertEqual(Set(options).count, 4, "repeated answer")
         tap(options[0])
-        let labels = app.staticTexts.allElementsBoundByIndex.map(\.label)
+        // SwiftUI עוטף ערכים משורשרים בתווי בידוד כיווניות
+        let labels = app.staticTexts.allElementsBoundByIndex.map { $0.label.filter { !("\u{2066}"..."\u{2069}").contains($0) } }
         let asked = try XCTUnwrap(greet.first { labels.contains("\($0.ar)\n\($0.translit)") }, "no answer shown: \(labels)")
         XCTAssertTrue(options.contains(asked.he), "right answer not among the options")
         XCTAssertTrue(see("\(asked.he == options[0] ? 1 : 0) נכונות מתוך 1"))
