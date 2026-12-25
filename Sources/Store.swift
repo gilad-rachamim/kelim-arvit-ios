@@ -32,7 +32,9 @@ final class Store: ObservableObject {
         let url = Bundle.main.url(forResource: "data", withExtension: "json")
         let list = url.flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([Topic].self, from: $0) } ?? []
         topics = list
-        all = list.flatMap(\.items)
+        // אותו ביטוי מופיע בשני נושאים; ברשימה הכללית פעם אחת
+        var ids = Set<String>()
+        all = list.flatMap(\.items).filter { ids.insert($0.id).inserted }
         saved = UserDefaults.standard.stringArray(forKey: "saved") ?? []
         heard = Set(UserDefaults.standard.stringArray(forKey: "heard") ?? [])
         // נשמע גם כשהטלפון על שקט, כי לחצו על "להשמיע"

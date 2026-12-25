@@ -65,7 +65,7 @@ struct LearnView: View {
                 LazyVStack(spacing: 12) {
                     if !query.isEmpty {
                         ForEach(found) { PhraseCard(phrase: $0) }
-                        if found.isEmpty { Text("לא נמצא. נסו מילה אחרת בעברית.").foregroundStyle(.secondary) }
+                        if found.isEmpty && query.trimmingCharacters(in: .whitespaces).count > 1 { Text("לא נמצא. נסו מילה אחרת בעברית.").foregroundStyle(.secondary) }
                     } else {
                         if let p = store.today() {
                             VStack(alignment: .leading, spacing: 8) {
